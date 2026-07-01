@@ -1,5 +1,7 @@
 import type { LandingPageResult } from "@/lib/types";
 import CopyButton from "./CopyButton";
+import GoogleSnippetPreview from "./GoogleSnippetPreview";
+import LandingPagePreview from "./LandingPagePreview";
 import OutputBlock from "./OutputBlock";
 
 type ResultPanelProps = {
@@ -22,7 +24,8 @@ function EmptyState() {
       <h2 className="text-lg font-semibold text-foreground">Ergebnis</h2>
       <p className="mt-3 text-sm leading-relaxed text-muted">
         Fülle das Formular aus und klicke auf „Landingpage generieren“. Hier
-        erscheinen SEO-Texte, Leistungen und FAQ mit Copy-Buttons.
+        erscheinen Snippet-Vorschau, SEO-Texte, Leistungen, FAQ und eine
+        Landingpage-Preview.
       </p>
     </section>
   );
@@ -41,6 +44,12 @@ export default function ResultPanel({ result }: ResultPanelProps) {
           Generierte SEO-Texte auf Basis deiner Eingaben.
         </p>
       </div>
+
+      <GoogleSnippetPreview
+        previewUrl={result.previewUrl}
+        seoTitle={result.seoTitle}
+        metaDescription={result.metaDescription}
+      />
 
       <div className="space-y-4">
         <OutputBlock label="SEO Title" text={result.seoTitle} />
@@ -77,6 +86,8 @@ export default function ResultPanel({ result }: ResultPanelProps) {
           />
         ))}
       </div>
+
+      <LandingPagePreview result={result} />
     </section>
   );
 }
