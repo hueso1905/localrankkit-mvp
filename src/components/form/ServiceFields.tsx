@@ -13,7 +13,14 @@ export default function ServiceFields({
 }: ServiceFieldsProps) {
   return (
     <fieldset className="space-y-4">
-      <legend className="text-sm font-medium text-foreground">Leistungen</legend>
+      <div>
+        <legend className="text-sm font-medium text-foreground">
+          Deine 3 Leistungen
+        </legend>
+        <p className="mt-0.5 text-xs text-muted">
+          Werden als eigene Abschnitte auf der Landingpage dargestellt.
+        </p>
+      </div>
       {values.map((value, index) => {
         const field = `services.${index}` as "services.0" | "services.1" | "services.2";
         return (

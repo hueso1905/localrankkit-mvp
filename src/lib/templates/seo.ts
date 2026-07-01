@@ -4,7 +4,11 @@ import { getToneStyle } from "./tone";
 const SEO_TITLE_MAX = 60;
 const META_DESCRIPTION_MAX = 155;
 
-function truncate(text: string, max: number): string {
+function clean(value: string): string {
+  return value.replace(/\s+/g, " ").trim().replace(/[\s,.!?;:]+$/g, "");
+}
+
+function truncateAtWord(text: string, max: number): string {
   if (text.length <= max) return text;
   const cut = text.slice(0, max - 1);
   const lastSpace = cut.lastIndexOf(" ");
@@ -13,23 +17,34 @@ function truncate(text: string, max: number): string {
 }
 
 export function generateSeoTitle(input: UserInput): string {
-  const primary = input.services[0];
+  const primary = clean(input.services[0]);
+  const city = clean(input.city);
+  const business = clean(input.businessName);
 
   const patterns: Record<UserInput["tone"], string> = {
-    professional: `${primary} in ${input.city} | ${input.businessName}`,
-    friendly: `${input.businessName} – ${primary} in ${input.city}`,
-    premium: `${input.businessName} | ${primary} in ${input.city}`,
-    direct: `${primary} ${input.city} – ${input.businessName}`,
+    professional: `${primary} in ${city} | ${business}`,
+    friendly: `${primary} in ${city} - ${business}`,
+    premium: `${primary} in ${city} | ${business}`,
+    direct: `${primary} in ${city} - ${business}`,
   };
 
-  return truncate(patterns[input.tone], SEO_TITLE_MAX);
+  return truncateAtWord(patterns[input.tone], SEO_TITLE_MAX);
 }
 
 export function generateMetaDescription(input: UserInput): string {
   const style = getToneStyle(input.tone);
-  const servicesList = input.services.slice(0, 2).join(", ");
+  const business = clean(input.businessName);
+  const city = clean(input.city);
+  const audience = clean(input.targetAudience);
+  const primary = clean(input.services[0]);
+  const secondary = clean(input.services[1]);
 
-  const text = `${input.businessName} in ${input.city}: ${style.weOffer} ${servicesList} für ${input.targetAudience}. ${style.trustLine}. ${style.cta}.`;
+  const descriptions: Record<UserInput["tone"], string> = {
+    professional: `${business} in ${city}: ${primary} und ${secondary} für ${audience}. ${style.qualitySignal}. ${style.cta}.`,
+    friendly: `${business} in ${city}: ${primary} und ${secondary} für ${audience}. ${style.processSignal}. ${style.cta}.`,
+    premium: `${business} in ${city}: ${primary} und ${secondary} für ${audience}. ${style.qualitySignal}. ${style.cta}.`,
+    direct: `${business} in ${city}: ${primary} und ${secondary} für ${audience}. ${style.processSignal}. ${style.cta}.`,
+  };
 
-  return truncate(text, META_DESCRIPTION_MAX);
+  return truncateAtWord(descriptions[input.tone], META_DESCRIPTION_MAX);
 }

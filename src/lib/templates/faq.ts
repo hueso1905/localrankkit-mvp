@@ -1,34 +1,50 @@
 import type { FaqItem, UserInput } from "../types";
 import { getToneStyle } from "./tone";
 
+function clean(value: string): string {
+  return value.replace(/\s+/g, " ").trim().replace(/[\s,.!?;:]+$/g, "");
+}
+
 export function generateFaq(input: UserInput): FaqItem[] {
   const style = getToneStyle(input.tone);
-  const [s1, s2, s3] = input.services;
+  const business = clean(input.businessName);
+  const industry = clean(input.industry);
+  const city = clean(input.city);
+  const audience = clean(input.targetAudience);
+  const [s1, s2, s3] = input.services.map((service) => clean(service));
+  const serviceList = `${s1}, ${s2} und ${s3}`;
+  const isDuTone = input.tone === "friendly";
+  const requestLine = isDuTone
+    ? "Du schreibst uns kurz dein Anliegen und wir melden uns mit einem passenden Vorschlag."
+    : "Sie senden uns kurz Ihr Anliegen und wir melden uns mit einem passenden Vorschlag.";
+  const offerLine = isDuTone
+    ? "Du bekommst vorab eine transparente Einschätzung zum Aufwand."
+    : "Sie erhalten vorab eine transparente Einschätzung zum Aufwand.";
 
   return [
     {
-      question: `Wo finde ich ${input.businessName} in ${input.city}?`,
-      answer: `${input.businessName} ist in ${input.city} für ${input.targetAudience} erreichbar. ${style.cta} – wir helfen ${style.yourAcc} gerne weiter.`,
+      question: `Welche Leistungen bietet ${business} in ${city} an?`,
+      answer: `${business} bietet ${serviceList} an. Die Leistungen sind auf ${audience} in ${city} ausgerichtet.`,
     },
     {
-      question: `Welche Leistungen bietet ${input.businessName} an?`,
-      answer: `Unser Angebot umfasst ${s1}, ${s2} und ${s3}. Alle Leistungen richten sich an ${input.targetAudience} in ${input.city}.`,
+      question: `Für wen sind die Leistungen besonders geeignet?`,
+      answer: `${s1}, ${s2} und ${s3} sind ${style.audienceLead} ${audience}, die bei ${industry} Wert auf ${style.qualitySignal} legen.`,
     },
     {
-      question: `Für wen eignet sich ${s1}?`,
-      answer: `${s1} ist ideal für ${input.targetAudience}, die ${style.qualityWord}e ${input.industry.toLowerCase()} in ${input.city} suchen.`,
+      question: `Wie läuft eine Anfrage bei ${business} ab?`,
+      answer: `${requestLine} Danach planen wir die nächsten Schritte ${style.processSignal}.`,
     },
     {
-      question: `Was kostet ${s2} bei ${input.businessName}?`,
-      answer: `Die Kosten für ${s2} hängen von ${style.your.toLowerCase()} individuellen Anforderungen ab. Kontaktieren Sie uns für ein unverbindliches Angebot.`,
+      question: `Was kostet ${s2} in der Regel?`,
+      answer: `${style.priceLine} ${offerLine}`,
     },
     {
-      question: `Wie schnell bekomme ich einen Termin in ${input.city}?`,
-      answer: `Wir bemühen uns um kurze Wartezeiten. ${style.cta} – Termine vergeben wir so schnell wie möglich.`,
+      question: `Bietet ihr Termine vor Ort in ${city} an?`,
+      answer: `${style.localLine} ${style.cta}.`,
     },
     {
-      question: `Warum ${input.businessName} für ${input.industry.toLowerCase()} wählen?`,
-      answer: `${style.trustLine}. ${input.businessName} verbindet ${s1}, ${s2} und ${s3} mit persönlicher Betreuung für ${input.targetAudience}.`,
+      question: `Wie kurzfristig sind Termine möglich?`,
+      answer: `${style.timelineLine} Gemeinsam finden wir einen Termin, der für ${audience} passt.`,
     },
   ];
 }
